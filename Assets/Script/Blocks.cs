@@ -18,14 +18,25 @@ namespace Game
         private int blockCount = 0 ;
         private void Start()
         {
-            var blockWidth = (float)Board.Size / blocks.Length;
-            var cellSize = (float)Board.Size / (Block.Size * blocks.Length + blocks.Length + 1);
-            for (var i = 0; i < blocks.Length; ++i)
-            {
-                blocks[i].transform.localPosition = new(blockWidth * (i + 0.25f), -0.25f - cellSize * 4.0f, 0.0f);
-                blocks[i].transform.localScale = new(cellSize, cellSize, cellSize);
-                blocks[i].Initialize();
-            }
+        var horizontalPadding = 0.5f; 
+        var gapCells = 1; 
+
+        var cellSize = (Board.Size - 2.0f * horizontalPadding) / (blocks.Length * Block.Size + (blocks.Length - 1) * gapCells);
+        var blockWidthWorld = Block.Size * cellSize;
+        var gap = gapCells * cellSize;
+        var totalWidth = blocks.Length * blockWidthWorld + (blocks.Length - 1) * gap;
+        var startX = (Board.Size - totalWidth) * 0.5f + blockWidthWorld * 0.5f;
+
+        var verticalPadding = 0.25f;
+        var y = -verticalPadding - (blockWidthWorld * 0.5f);
+
+        for (var i = 0; i < blocks.Length; ++i)
+        {
+            var x = startX + i * (blockWidthWorld + gap);
+            blocks[i].transform.localPosition = new Vector3(x, y, 0.0f);
+            blocks[i].transform.localScale = new Vector3(cellSize, cellSize, cellSize);
+            blocks[i].Initialize();
+        }
             polyominosIndexes = new int[blocks.Length];
             Generate();
         }
